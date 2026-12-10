@@ -1,97 +1,49 @@
-# Lila — Plataforma de gestión de tareas y proyectos
+# Lila · Gestión de tareas y proyectos
 
-Aplicación Full Stack para la propuesta de proyecto 1. El Frontend está en React + Vite; la API está en NestJS; PostgreSQL almacena cuentas, proyectos, integrantes, tareas e historial de estados.
-
-## Tecnologías
-
-- React, Vite, JavaScript y CSS adaptable para el cliente.
-- NestJS, TypeScript y API REST para el servidor.
-- PostgreSQL con claves foráneas, restricciones, índices y trigger de validación.
-- JWT para autenticación; contraseñas protegidas con bcryptjs.
-- Swagger/OpenAPI para explorar la API.
+Frontend de demostración para organizar proyectos de equipo con una interfaz en tonos morados pastel. Está desarrollado con React y Vite. Esta entrega es independiente del backend: utiliza datos de ejemplo y `localStorage` del navegador.
 
 ## Requisitos
 
-- Node.js 20 o superior y npm.
-- PostgreSQL 16 o superior (o Docker Desktop para usar el `docker-compose.yml`).
+- Node.js 18 o superior y npm.
+- No requiere PostgreSQL, Docker, servidor de API ni archivo `.env`.
 
-## Arranque con Docker Desktop
+## Ejecutar en desarrollo
 
-Desde la raíz del proyecto:
-
-```powershell
-docker compose up -d postgres
-Copy-Item backend/.env.example backend/.env
+```bash
 npm install
-npm --prefix backend install
-npm run seed
-npm run dev:api
-```
-
-En otra terminal:
-
-```powershell
 npm run dev
 ```
 
-Abre `http://localhost:5173`. La documentación Swagger está en `http://localhost:3000/docs`.
-
-El contenedor aplica `backend/sql/schema.sql` al crear por primera vez el volumen. Si se cambia el esquema y se necesita recrear una base local vacía, se puede ejecutar `docker compose down -v` antes de volver a iniciar el contenedor. Esto elimina solamente el volumen local de desarrollo.
-
-## Arranque con PostgreSQL instalado localmente
-
-1. Crea una base llamada `lila` y un usuario con permisos sobre ella.
-2. Ejecuta `backend/sql/schema.sql` en esa base con `psql` o pgAdmin.
-3. Copia `backend/.env.example` a `backend/.env` y ajusta `DATABASE_URL`.
-4. Ejecuta `npm install` en la raíz y `npm install` dentro de `backend`.
-5. Ejecuta `npm run seed` desde la raíz.
-6. En dos terminales, ejecuta `npm run dev:api` y `npm run dev`.
-
-## Cuentas de demostración
-
-- Administradora: `admin@lila.local` / `Admin123!`
-- Líder: `sofia.ramirez@lila.local` / `Sofia123!`
-- Integrante: `mateo.torres@lila.local` / `Mateo123!`
-- También se crean Valentina y Lucas como integrantes para probar asignaciones.
-
-El seed es idempotente para las cuentas, proyectos y tareas de muestra: puede volver a ejecutarse para restablecer las contraseñas de demostración y agregar datos que falten.
-
-## Funcionalidades y permisos
-
-- Inicio de sesión con correo y contraseña; el servidor devuelve un JWT con vencimiento de 8 horas.
-- La navegación se centra en Inicio, Proyectos y el detalle del proyecto. No existe un tablero separado de “Mis tareas”.
-- Cada integrante ve los proyectos donde participa y, al abrir cada proyecto, solo ve las tareas asignadas a su cuenta. Puede buscar, filtrar y cambiar estados válidos.
-- El líder ve las tareas de los proyectos que lidera; puede crear, editar y eliminar proyectos y tareas, y gestionar integrantes.
-- Un administrador global (`ADMIN`) tiene acceso administrativo a todos los proyectos. El seed incluye cuenta de administradora, líder e integrantes.
-- Inicio resume proyectos, tareas pendientes y tareas vencidas. El seed incluye una tarea vencida para mostrar este estado.
-- El porcentaje de progreso se calcula con las tareas completadas.
-- Al crear o cambiar fechas, el servidor impide fechas anteriores al día actual; la base exige además que el vencimiento no sea anterior a la creación ni posterior al proyecto. La semilla incluye una tarea creada históricamente para demostrar el estado vencido. Una tarea solo puede asignarse a un integrante del proyecto.
-- Los cambios de estado se almacenan en `task_history`.
-- El modelo entidad-relación está en [docs/diagrama-er.md](docs/diagrama-er.md).
-- El recorrido para sustentar, verificar PostgreSQL y demostrar casos límite está en [docs/guia-demostracion.md](docs/guia-demostracion.md).
-- El frontend envía peticiones HTTP al backend; los datos ya no dependen de `localStorage` para proyectos o tareas. El token de sesión queda en el navegador.
-
-## Endpoints principales
-
-| Método | Ruta | Acceso |
-|---|---|---|
-| POST | `/api/auth/login` | Público |
-| GET | `/api/auth/me` | Sesión válida |
-| GET | `/api/projects` | Proyectos del usuario |
-| GET | `/api/projects/:id` | Integrante del proyecto; las tareas se limitan por perfil |
-| GET | `/api/tasks?projectId=&assigneeId=&status=&priority=&dueDate=&search=` | Tareas filtradas; el servidor aplica las reglas de acceso |
-| POST/PATCH/DELETE | `/api/projects` y `/api/projects/:id` | Líder/Admin |
-| PUT | `/api/projects/:id/members` | Líder del proyecto/Admin |
-| POST | `/api/projects/:id/tasks` | Líder del proyecto/Admin |
-| PATCH/DELETE | `/api/tasks/:id` | Líder/Admin; integrante asignado solo cambia estado |
-| GET | `/api/tasks/:id/history` | Líder del proyecto/Admin |
-| GET | `/api/users` | Líder/Admin |
-
-## Verificaciones
+Abre la dirección local que indique Vite (normalmente `http://localhost:5173`). Para generar y previsualizar la versión de producción:
 
 ```bash
 npm run build
-npm run build:api
+npm run preview
 ```
 
-Para desarrollo, `npm run dev` inicia Vite y `npm run dev:api` inicia NestJS en modo recarga. `backend/.env.example` documenta la conexión local; no publiques `backend/.env` ni cambies contraseñas reales en el repositorio.
+## Perfiles y funcionalidades
+
+- **Sofía · Líder:** puede crear, editar y eliminar proyectos y tareas; asignar tareas al equipo y filtrarlas.
+- **Mateo · Integrante:** ve sus proyectos y únicamente sus tareas dentro de cada proyecto; puede filtrar y marcar una tarea como completada o pendiente.
+- **Valentina · Administradora:** puede consultar y gestionar los proyectos de demostración.
+- Inicio con resumen, búsqueda de proyectos/tareas, detalle de proyecto, fechas, prioridades, avance calculado y formularios con validaciones del navegador.
+
+Usa el selector de perfil en la parte superior para cambiar entre los roles durante la demostración. Es una simulación visual de permisos, no un inicio de sesión real ni una medida de seguridad.
+
+## Datos de demostración y persistencia
+
+Al abrir la aplicación por primera vez se muestran tres proyectos, seis tareas y tres perfiles de ejemplo. Los datos se guardan en el almacenamiento local del navegador (`localStorage`), por lo que continúan después de recargar en el mismo navegador y dispositivo. No se envían a un servidor ni se comparten con otros usuarios.
+
+Para restaurar los datos iniciales, abre las herramientas del navegador → **Application/Almacenamiento** → **Local Storage** → elimina las claves `lila-demo-projects`, `lila-demo-tasks` y `lila-demo-user`, y recarga la página.
+
+## Archivos principales
+
+- `src/App.jsx`: perfiles simulados, proyectos y tareas iniciales, navegación, permisos de interfaz, filtros, formularios y persistencia local.
+- `src/styles.css`: estilos adaptables, paleta pastel, tarjetas, barras de avance y ventanas de formulario.
+- `src/main.jsx`: punto de entrada React.
+- `index.html`: documento inicial que carga la aplicación.
+- `docs/demostracion-frontend.md`: guion de navegación, filtros, validaciones, datos y supuestos para presentar.
+
+## Alcance
+
+Esta rama contiene solo el frontend de demostración. No contiene API, autenticación segura, base de datos ni sincronización entre dispositivos. La versión Full Stack está en la rama `main`.
